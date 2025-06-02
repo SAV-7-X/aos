@@ -35,7 +35,12 @@ class Login extends Component
 
         if (Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
             session()->regenerate();
-            return redirect()->intended('/dashboard');
+            $this->dispatch('notify' , message:"Redirecting to dashboard!" , type:"success");
+            if (Auth::user()->is_admin && Auth::user()->mobile_number == 9454002295) {
+                return redirect()->intended('admin/dashboard');
+            } else {
+                return redirect()->intended('/user/dashboard');
+            }
         }
 
         throw ValidationException::withMessages([

@@ -21,7 +21,11 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'mobile_number',
+        'status'
     ];
+    
+    
 
     /**
      * The attributes that should be hidden for serialization.
