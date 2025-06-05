@@ -3,6 +3,8 @@
 use App\Livewire\Dashboard;
 use App\Livewire\Auth\Login;
 use App\Livewire\Users;
+use App\Livewire\UserProfile;
+use App\Livewire\Games;
 use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -33,12 +35,18 @@ Route::post('logout', function() {
 Route::middleware(['auth'])->prefix('admin')->group(function () {
     // Dashboard home
     Route::get('dashboard', Dashboard::class)->name('dashboard');
+    
+    // User profile page
+    Route::get("user-profile/{id}", UserProfile::class)->name('user.profile');
 });
 
 // Admin-only routes
 Route::middleware(['auth', AdminMiddleware::class])->prefix('admin')->group(function () {
     // User management (admin only)
     Route::get('users', Users::class)->name('users');
+    
+    // Games management
+    Route::get('games', Games::class)->name('games');
 });
 
 // Redirect root to dashboard if authenticated, otherwise to login

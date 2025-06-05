@@ -86,7 +86,7 @@
                 notyf.open({
                     type: 'success',
                     message: message,
-                    background: '#7CCD7C', // Light green
+                    background: '#0c6c3f', // Light green
                     duration: 3000,
                     position: {
                         x: 'end',
@@ -97,7 +97,7 @@
                 notyf.open({
                     type: 'error',
                     message: message,
-                    background: '#7CCD7C', // Light green
+                    background: '#0c6c3f', // Light green
                     duration: 3000,
                     position: {
                         x: 'end',

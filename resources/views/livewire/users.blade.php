@@ -5,6 +5,38 @@
     @push('scripts')
         <script>
             document.getElementById('pageName').innerText = 'Users Manager';
+            
+            // Add notification listener
+            document.addEventListener('livewire:initialized', () => {
+                Livewire.on('notify', (data) => {
+                    const { message, type } = data;
+                    
+                    // Create notification
+                    const notification = document.createElement('div');
+                    notification.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+                    notification.setAttribute('role', 'alert');
+                    notification.style.zIndex = '9999';
+                    notification.style.minWidth = '300px';
+                    
+                    // Create notification content
+                    notification.innerHTML = `
+                        <span class="alert-icon"><i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i></span>
+                        <span class="alert-text">${message}</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    `;
+                    
+                    // Add to DOM
+                    document.body.appendChild(notification);
+                    
+                    // Auto dismiss after 5 seconds
+                    setTimeout(() => {
+                        notification.classList.remove('show');
+                        setTimeout(() => {
+                            document.body.removeChild(notification);
+                        }, 300);
+                    }, 5000);
+                });
+            });
         </script>
 
     @endpush
@@ -47,6 +79,56 @@
             .badge {
                 text-transform: capitalize;
                 font-weight: 600;
+            }
+            
+            /* Delete Modal Styles */
+            .delete-modal {
+                background-color: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(5px);
+            }
+            
+            .delete-modal .modal-content {
+                border: none;
+                border-radius: 15px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            }
+            
+            .delete-modal .modal-header {
+                border-bottom: 1px solid #ff000033;
+                background-color: #fff0f0;
+                border-top-left-radius: 15px;
+                border-top-right-radius: 15px;
+            }
+            
+            .delete-modal .modal-footer {
+                border-top: none;
+            }
+            
+            .delete-modal .btn-danger {
+                background-color: #dc3545;
+                border-color: #dc3545;
+            }
+            
+            .delete-modal .btn-danger:hover {
+                background-color: #bb2d3b;
+                border-color: #b02a37;
+            }
+            
+            .delete-modal .btn-danger:disabled {
+                background-color: #dc354580;
+                border-color: #dc354580;
+            }
+            
+            .delete-modal .warning-icon {
+                font-size: 3rem;
+                color: #dc3545;
+                margin-bottom: 1rem;
+            }
+            
+            .delete-phrase {
+                font-weight: 700;
+                color: #dc3545;
+                user-select: none;
             }
         </style>
     @endpush
@@ -193,8 +275,8 @@
                                         <td>
                                             <div class="d-flex px-2 py-1">
                                                 <div>
-                                                    <div
-                                                        class="avatar avatar-sm me-3  rounded-circle d-flex justify-content-center align-items-center" style="background: #1e3a8a;">
+                                                    <div class="avatar avatar-sm me-3  rounded-circle d-flex justify-content-center align-items-center"
+                                                        style="background: #1e3a8a;">
                                                         <span
                                                             class="text-white text-xs">{{ substr($user->name, 0, 1) }}</span>
                                                     </div>
@@ -204,8 +286,7 @@
                                                     @if($user->email_verified_at)
                                                         <span class="badge badge-sm bg-success mt-1">Verified</span>
                                                     @else
-                                                        <span
-                                                            class="badge badge-sm bg-secondary mt-1">Unverified</span>
+                                                        <span class="badge badge-sm bg-secondary mt-1">Unverified</span>
                                                     @endif
                                                 </div>
                                             </div>
@@ -242,23 +323,17 @@
                                             @endif
                                         </td>
                                         <td class="align-middle text-center">
-                                            <div class="dropdown">
-                                                <button class="btn btn-link text-secondary mb-0" data-bs-toggle="dropdown"
-                                                    aria-expanded="false">
-                                                    <i class="fa fa-ellipsis-v"></i>
+                                            <div class="d-flex justify-content-center align-items-center gap-2">
+                                                <!-- Preview Button -->
+                                                <button wire:click="previewUser({{ $user->id }})"
+                                                    class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-user-edit me-1"></i> Preview
                                                 </button>
-                                                <ul class="dropdown-menu shadow">
-                                                    <li><a class="dropdown-item" href="javascript:;"><i
-                                                                class="fas fa-user-edit me-2 text-primary"></i>Edit</a></li>
-                                                    <li><a class="dropdown-item" href="javascript:;"><i
-                                                                class="fas fa-key me-2 text-warning"></i>Reset Password</a>
-                                                    </li>
-                                                    <li>
-                                                        <hr class="dropdown-divider">
-                                                    </li>
-                                                    <li><a class="dropdown-item text-danger" href="javascript:;"><i
-                                                                class="fas fa-user-times me-2"></i>Delete</a></li>
-                                                </ul>
+                                                <!-- Delete Button -->
+                                                <button wire:click="confirmUserDeletion({{ $user->id }})"
+                                                    class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-user-times me-1"></i> Delete
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -293,4 +368,56 @@
             </div>
         </div>
     </div>
+
+    <!-- Delete User Confirmation Modal -->
+    @if ($showDeleteModal)
+    <div class="modal delete-modal" tabindex="-1" role="dialog" style="display: block; background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger bg-opacity-10 border-danger border-opacity-10">
+                    <h5 class="modal-title text-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Delete User
+                    </h5>
+                    <button wire:click="cancelDelete" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <div class="warning-icon">
+                        <i class="fas fa-exclamation-circle text-danger"></i>
+                    </div>
+                    <h4 class="mb-3">Are you absolutely sure?</h4>
+                    <p class="mb-4">
+                        You are about to delete user <strong>{{ $userName }}</strong> (ID: {{ $userIdBeingDeleted }}).
+                        This action <span class="text-danger fw-bold">cannot be undone</span>.
+                    </p>
+                    <p class="mb-2">Please type <span class="delete-phrase">DELETE</span> to confirm:</p>
+                    <div class="form-group">
+                        <input 
+                            wire:model.live="confirmationPhrase" 
+                            type="text" 
+                            class="form-control text-center @error('confirmationPhrase') is-invalid @enderror" 
+                            placeholder="Type DELETE to confirm"
+                        >
+                        @error('confirmationPhrase')
+                            <div class="invalid-feedback text-start">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between border-0 pt-0">
+                    <button wire:click="cancelDelete" type="button" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button 
+                        wire:click="deleteUser" 
+                        type="button" 
+                        class="btn btn-danger" 
+                        @if($confirmationPhrase !== $requiredPhrase) disabled @endif
+                    >
+                        <i class="fas fa-trash-alt me-1"></i> Permanently Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
 </div>
