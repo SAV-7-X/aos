@@ -6,6 +6,7 @@ use App\Livewire\Users;
 use App\Livewire\UserProfile;
 use App\Livewire\Games;
 use App\Http\Middleware\AdminMiddleware;
+use App\Livewire\Visitor;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
@@ -44,6 +45,7 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 Route::middleware(['auth', AdminMiddleware::class])->prefix('admin')->group(function () {
     // User management (admin only)
     Route::get('users', Users::class)->name('users');
+    Route::get('visitors', Visitor::class)->name('visitors');
     
     // Games management
     Route::get('games', Games::class)->name('games');
